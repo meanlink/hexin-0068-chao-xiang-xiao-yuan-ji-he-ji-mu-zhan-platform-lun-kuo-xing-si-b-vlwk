@@ -1,3 +1,6 @@
+from psycopg.types.json import Jsonb
+
+
 def seed(conn):
     square=((0,1,20),(1,2,20),(2,3,20),(0,3,20))
     for code,label,depth,edges in (
@@ -16,3 +19,9 @@ def seed(conn):
                 "INSERT INTO outline_edges(block_code,vertex_a,vertex_b,stride) VALUES (%s,%s,%s,%s) ON CONFLICT DO NOTHING",
                 (code,a,b,stride),
             )
+        payload=[{"vertex_a":a,"vertex_b":b,"stride":float(stride)} for a,b,stride in edges]
+        conn.execute(
+            "INSERT INTO outline_revisions(block_code,revision,epoch,thickness_mm,node_count,edges,kind) "
+            "VALUES (%s,1,0,%s,4,%s,'baseline') ON CONFLICT DO NOTHING",
+            (code,depth,Jsonb(payload)),
+        )

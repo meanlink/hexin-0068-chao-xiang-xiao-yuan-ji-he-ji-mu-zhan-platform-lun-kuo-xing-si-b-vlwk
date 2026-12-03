@@ -2,8 +2,8 @@ from fastapi import APIRouter,Depends
 
 from core.access import allow
 from core.db import transaction
-from domain import overlay,records,searches
-from domain.contracts import Code,PairReview
+from domain import overlay,records,retrace,searches
+from domain.contracts import Code,PairReview,RetraceRequest
 
 router=APIRouter()
 
@@ -12,6 +12,12 @@ router=APIRouter()
 def contour(code:Code,_=Depends(allow())):
     with transaction() as conn:
         return records.contour(conn,code)
+
+
+@router.post("/blocks/{code}/retrace")
+def retrace_outline(code:Code,body:RetraceRequest,user=Depends(allow("operator","admin"))):
+    with transaction() as conn:
+        return retrace.submit(conn,code,body,user["id"])
 
 
 @router.post("/blocks/{code}/compare",status_code=202)

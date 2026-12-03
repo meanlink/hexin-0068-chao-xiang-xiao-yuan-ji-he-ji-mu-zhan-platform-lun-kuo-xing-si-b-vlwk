@@ -1,5 +1,6 @@
 from core.errors import DomainError
 from core.jobs import enqueue
+from domain import revisions
 from domain.pieces import block
 
 
@@ -13,7 +14,10 @@ def find(conn,key,*,lock=False):
 
 def create(conn,code,actor):
     block(conn,code)
-    row=conn.execute("INSERT INTO shape_searches(anchor,submitter) VALUES (%s,%s) RETURNING id",(code,actor)).fetchone()
+    row=conn.execute(
+        "INSERT INTO shape_searches(anchor,submitter,accept_epoch) VALUES (%s,%s,%s) RETURNING id",
+        (code,actor,revisions.current_epoch(conn)),
+    ).fetchone()
     job=enqueue(conn,"rank-contours",{"search_id":row["id"]})
     conn.execute("UPDATE shape_searches SET job_id=%s WHERE id=%s",(job["id"],row["id"]))
     return {"search_id":row["id"],"job":job}

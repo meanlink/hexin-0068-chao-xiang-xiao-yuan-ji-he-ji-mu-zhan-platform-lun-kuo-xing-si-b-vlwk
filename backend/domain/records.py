@@ -2,7 +2,7 @@ from domain import pieces,searches
 
 
 def contour(conn,code):
-    return {"block":pieces.block(conn,code),"edges":pieces.edges(conn,code)}
+    return {"block":pieces.block(conn,code),"edges":pieces.edges(conn,code),"marks":pieces.marks(conn,code)}
 
 
 def result(conn,key):
